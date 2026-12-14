@@ -44,6 +44,43 @@
       box-shadow: 0 6px 20px rgba(124, 58, 237, 0.22);
     }
 
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-admin-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
+    }
+
+    .btn-admin-top:hover {
+      background: #ffffff;
+      color: var(--purple-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-admin-top.logged-in {
+      background: #ffffff;
+      color: var(--pink-dark);
+      border-color: #ffffff;
+    }
+
     .container {
       max-width: 1200px;
       margin: 24px auto;
@@ -58,7 +95,6 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
-      margin-bottom: 8px;
     }
 
     .header-sub {
@@ -67,11 +103,20 @@
       margin-top: 4px;
     }
 
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
     .tabs {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      align-items: center;
     }
 
     .tab-btn {
@@ -99,9 +144,27 @@
       box-shadow: 0 6px 16px rgba(219, 39, 119, 0.28);
     }
 
+    .tab-btn.admin-tab {
+      border-color: #d8b4fe;
+      background: linear-gradient(135deg, #fdf2f8, #ede9fe);
+      color: var(--pink-dark);
+    }
+
+    .tab-btn.admin-tab.active {
+      background: linear-gradient(120deg, var(--purple-dark), var(--pink));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.45fr;
       gap: 20px;
     }
 
@@ -114,7 +177,8 @@
 
     @media (max-width: 900px) {
       .grid-2,
-      .chart-grid {
+      .chart-grid,
+      .admin-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -232,7 +296,14 @@
     .btn-danger {
       background: #ffe4e6;
       color: var(--danger);
-      padding: 5px 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-save {
+      background: #dcfce7;
+      color: var(--success);
+      padding: 6px 10px;
       font-size: 0.78rem;
     }
 
@@ -240,7 +311,7 @@
       background: #fff;
       border: 1px solid #e9d5ff;
       color: var(--purple-dark);
-      padding: 5px 10px;
+      padding: 6px 11px;
     }
 
     table {
@@ -253,6 +324,7 @@
       padding: 10px 8px;
       border-bottom: 1px solid #f3e8ff;
       text-align: left;
+      vertical-align: middle;
     }
 
     th {
@@ -306,6 +378,23 @@
     input:focus, select:focus {
       outline: none;
       border-color: var(--pink);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+
+    .checkbox-row label {
+      margin: 0;
+      cursor: pointer;
     }
 
     .stats {
@@ -374,6 +463,16 @@
       font-weight: 700;
     }
 
+    .hint-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fdf4ff;
+      border: 1px dashed #d8b4fe;
+      font-size: 0.8rem;
+      color: var(--purple-dark);
+    }
+
     .hidden {
       display: none;
     }
@@ -382,7 +481,14 @@
 <body>
   <header>
     <div class="container" style="margin: 0 auto;">
-      <div class="brand-badge">KELOMPOK 3 • SISTEM INFORMASI UNILA</div>
+      <div class="top-bar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="btn-login-admin" class="btn-admin-top" onclick="openAdminPage()">
+            🔐 Login Admin
+          </button>
+          <span class="brand-badge">KELOMPOK 3 • SISTEM INFORMASI UNILA</span>
+        </div>
+      </div>
       <h1>Kedai Cemplon Jumbo Unila</h1>
       <div class="header-sub">
         Pencatatan Pesanan, Transaksi (Tunai, QRIS, Transfer, E-Wallet) &amp; Laporan Penjualan — Jln. Bumi Manti 1, Kampung Baru, Bandar Lampung
@@ -391,10 +497,13 @@
   </header>
 
   <main class="container">
-    <div class="tabs">
-      <button type="button" class="tab-btn active" onclick="switchTab('kasir', this)">1. Pemesanan &amp; Transaksi</button>
-      <button type="button" class="tab-btn" onclick="switchTab('antrean', this)">2. Antrean Pesanan</button>
-      <button type="button" class="tab-btn" onclick="switchTab('laporan', this)">3. Laporan Penjualan</button>
+    <div class="tabs-row">
+      <div class="tabs">
+        <button type="button" id="btn-nav-admin" class="tab-btn admin-tab" onclick="openAdminPage()">🔐 Login Admin</button>
+        <button type="button" id="tab-btn-kasir" class="tab-btn active" onclick="switchTab('kasir', this)">1. Pemesanan &amp; Transaksi</button>
+        <button type="button" id="tab-btn-antrean" class="tab-btn" onclick="switchTab('antrean', this)">2. Antrean Pesanan</button>
+        <button type="button" id="tab-btn-laporan" class="tab-btn" onclick="switchTab('laporan', this)">3. Laporan Penjualan</button>
+      </div>
     </div>
 
     <!-- MODUL 1: PEMESANAN & TRANSAKSI -->
@@ -544,11 +653,111 @@
         </table>
       </div>
     </section>
+
+    <!-- MODUL 4: HALAMAN LOGIN & KELOLA MENU ADMIN -->
+    <section id="tab-admin" class="hidden">
+      <!-- FORM LOGIN -->
+      <div id="admin-login-box" class="card" style="max-width: 440px; margin: 0 auto 20px;">
+        <h2>Login Admin Kedai Cemplon</h2>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">
+          Masuk untuk menambah menu baru, mengubah harga/varian, atau menghapus menu.
+        </p>
+
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+          <label for="admin-username">Username Admin</label>
+          <input type="text" id="admin-username" placeholder="Masukkan username" required />
+
+          <label for="admin-password">Password Admin</label>
+          <input type="password" id="admin-password" placeholder="Masukkan password" required />
+
+          <div style="margin-top: 16px;">
+            <button type="submit" class="btn btn-success">Masuk ke Panel Admin</button>
+          </div>
+          <div id="admin-login-status" class="status-msg"></div>
+        </form>
+
+        <div class="hint-box">
+          Default Login: <strong>admin</strong> / <strong>cemplon123</strong>
+        </div>
+      </div>
+
+      <!-- PANEL KELOLA MENU SETELAH LOGIN -->
+      <div id="admin-dashboard-box" class="hidden">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 style="margin:0;">Panel Kelola Menu Admin</h2>
+            <div style="font-size:0.84rem; color:var(--muted);">Perubahan menu langsung diterapkan ke halaman Pemesanan &amp; Transaksi.</div>
+          </div>
+          <button type="button" class="btn btn-danger" onclick="handleAdminLogout()">Keluar (Logout)</button>
+        </div>
+
+        <div class="admin-grid">
+          <!-- TAMBAH MENU BARU -->
+          <div class="card">
+            <h2>Tambah Menu Baru</h2>
+            <form id="add-menu-form" onsubmit="handleAddMenu(event)">
+              <label for="new-menu-name">Nama Minuman</label>
+              <input type="text" id="new-menu-name" placeholder="Contoh: Es Matcha Jumbo" required />
+
+              <label for="new-menu-price">Harga (Rp)</label>
+              <input type="number" id="new-menu-price" min="500" step="500" placeholder="Contoh: 10000" required />
+
+              <label for="new-menu-variant">Varian / Catatan Default</label>
+              <input type="text" id="new-menu-variant" placeholder="Contoh: Matcha / Dingin" value="Original / Jumbo" />
+
+              <label for="new-menu-theme">Warna &amp; Gaya Minuman</label>
+              <select id="new-menu-theme">
+                <option value="pink">Pink Cemplon (Bubble)</option>
+                <option value="purple">Ungu Berry (Foam)</option>
+                <option value="magenta">Magenta Lemon (Lemon)</option>
+                <option value="rose">Rose Jeruk (Lemon)</option>
+              </select>
+
+              <div class="checkbox-row">
+                <input type="checkbox" id="new-menu-fav" />
+                <label for="new-menu-fav">Tandai sebagai Terfavorit</label>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <button type="submit" class="btn btn-success">+ Simpan Menu Baru</button>
+              </div>
+              <div id="admin-menu-status" class="status-msg"></div>
+            </form>
+          </div>
+
+          <!-- DAFTAR MENU UNTUK DIUBAH / DIHAPUS -->
+          <div class="card">
+            <h2>Daftar Menu (Ubah Harga / Nama / Hapus)</h2>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Menu</th>
+                    <th>Varian</th>
+                    <th>Harga (Rp)</th>
+                    <th>Favorit</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-menu-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
     const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
     const SUPABASE_KEY = "sb_publishable_jm-QPqxt4leGKQCGerRKug_jZMwlNXH";
+
+    const ADMIN_CREDENTIALS = {
+      username: "admin",
+      password: "cemplon123"
+    };
+
+    let isAdminLoggedIn = false;
 
     let sbClient = null;
     try {
@@ -558,6 +767,13 @@
     } catch (err) {
       sbClient = null;
     }
+
+    const THEME_PRESETS = {
+      pink: { liquid: "#f472b6", accent: "#be185d", topping: "bubble" },
+      purple: { liquid: "#a855f7", accent: "#6b21a8", topping: "foam" },
+      magenta: { liquid: "#e879f9", accent: "#9333ea", topping: "lemon" },
+      rose: { liquid: "#fb7185", accent: "#e11d48", topping: "lemon" }
+    };
 
     function drinkSvg(liquidColor, accentColor, toppingType) {
       const topping =
@@ -580,19 +796,197 @@
       `;
     }
 
-    const MENU_ITEMS = [
-      { id: 1, name: "Es Teh Cemplon Jumbo", price: 5000, variant: "Original / Jumbo", fav: true, svg: drinkSvg("#f472b6", "#be185d", "bubble") },
-      { id: 2, name: "Es Teh Lemon Segar", price: 7000, variant: "Lemon / Dingin", fav: false, svg: drinkSvg("#e879f9", "#9333ea", "lemon") },
-      { id: 3, name: "Es Jeruk Jumbo", price: 6000, variant: "Jeruk / Segar", fav: false, svg: drinkSvg("#fb7185", "#e11d48", "lemon") },
-      { id: 4, name: "Es Berry Purple", price: 8000, variant: "Berry Susu", fav: false, svg: drinkSvg("#a855f7", "#6b21a8", "foam") },
-      { id: 5, name: "Es Kopi Susu Gula Aren", price: 8000, variant: "Kopi Susu", fav: false, svg: drinkSvg("#c084fc", "#581c87", "foam") },
-      { id: 6, name: "Es Strawberry Milk", price: 9000, variant: "Stroberi Susu", fav: false, svg: drinkSvg("#f9a8d4", "#db2777", "foam") }
+    function buildMenuObject(id, name, price, variant, fav, themeKey = "pink") {
+      const preset = THEME_PRESETS[themeKey] || THEME_PRESETS.pink;
+      return {
+        id,
+        name,
+        price: Number(price),
+        variant,
+        fav: Boolean(fav),
+        theme: themeKey,
+        svg: drinkSvg(preset.liquid, preset.accent, preset.topping)
+      };
+    }
+
+    let menuItems = [
+      buildMenuObject(1, "Es Teh Cemplon Jumbo", 5000, "Original / Jumbo", true, "pink"),
+      buildMenuObject(2, "Es Teh Lemon Segar", 7000, "Lemon / Dingin", false, "magenta"),
+      buildMenuObject(3, "Es Jeruk Jumbo", 6000, "Jeruk / Segar", false, "rose"),
+      buildMenuObject(4, "Es Berry Purple", 8000, "Berry Susu", false, "purple"),
+      buildMenuObject(5, "Es Kopi Susu Gula Aren", 8000, "Kopi Susu", false, "purple"),
+      buildMenuObject(6, "Es Strawberry Milk", 9000, "Stroberi Susu", false, "pink")
     ];
 
     let cart = [];
     let ordersCache = [];
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function updateAdminButtonState() {
+      const topBtn = document.getElementById("btn-login-admin");
+      const navBtn = document.getElementById("btn-nav-admin");
+      const label = isAdminLoggedIn ? "🛠️ Admin Aktif" : "🔐 Login Admin";
+
+      if (topBtn) {
+        topBtn.textContent = label;
+        topBtn.classList.toggle("logged-in", isAdminLoggedIn);
+      }
+      if (navBtn) {
+        navBtn.textContent = label;
+      }
+    }
+
+    function openAdminPage() {
+      const navBtn = document.getElementById("btn-nav-admin");
+      switchTab("admin", navBtn);
+      syncAdminView();
+    }
+
+    function syncAdminView() {
+      const loginBox = document.getElementById("admin-login-box");
+      const dashBox = document.getElementById("admin-dashboard-box");
+
+      if (isAdminLoggedIn) {
+        loginBox.classList.add("hidden");
+        dashBox.classList.remove("hidden");
+        renderAdminMenuTable();
+      } else {
+        loginBox.classList.remove("hidden");
+        dashBox.classList.add("hidden");
+      }
+      updateAdminButtonState();
+    }
+
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const userInput = document.getElementById("admin-username").value.trim();
+      const passInput = document.getElementById("admin-password").value;
+      const statusEl = document.getElementById("admin-login-status");
+
+      if (userInput === ADMIN_CREDENTIALS.username && passInput === ADMIN_CREDENTIALS.password) {
+        isAdminLoggedIn = true;
+        statusEl.textContent = "";
+        document.getElementById("admin-login-form").reset();
+        syncAdminView();
+      } else {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Username atau password admin salah.";
+      }
+    }
+
+    function handleAdminLogout() {
+      isAdminLoggedIn = false;
+      document.getElementById("admin-menu-status").textContent = "";
+      syncAdminView();
+    }
+
+    function handleAddMenu(event) {
+      event.preventDefault();
+      const statusEl = document.getElementById("admin-menu-status");
+      const name = document.getElementById("new-menu-name").value.trim();
+      const price = Number(document.getElementById("new-menu-price").value);
+      const variant = document.getElementById("new-menu-variant").value.trim() || "Original / Jumbo";
+      const theme = document.getElementById("new-menu-theme").value;
+      const fav = document.getElementById("new-menu-fav").checked;
+
+      if (!name || price <= 0) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Nama menu dan harga harus valid.";
+        return;
+      }
+
+      const nextId = menuItems.length ? Math.max(...menuItems.map((m) => m.id)) + 1 : 1;
+      menuItems.push(buildMenuObject(nextId, name, price, variant, fav, theme));
+
+      document.getElementById("add-menu-form").reset();
+      document.getElementById("new-menu-variant").value = "Original / Jumbo";
+
+      renderMenu();
+      renderAdminMenuTable();
+
+      statusEl.style.color = "var(--success)";
+      statusEl.textContent = `Menu "${name}" berhasil ditambahkan!`;
+    }
+
+    function saveMenuRow(menuId) {
+      const statusEl = document.getElementById("admin-menu-status");
+      const nameVal = document.getElementById(`edit-name-${menuId}`).value.trim();
+      const variantVal = document.getElementById(`edit-variant-${menuId}`).value.trim() || "Original";
+      const priceVal = Number(document.getElementById(`edit-price-${menuId}`).value);
+      const favVal = document.getElementById(`edit-fav-${menuId}`).checked;
+
+      if (!nameVal || priceVal <= 0) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Nama menu dan harga harus lebih dari 0.";
+        return;
+      }
+
+      const idx = menuItems.findIndex((m) => m.id === menuId);
+      if (idx === -1) return;
+
+      const currentTheme = menuItems[idx].theme || "pink";
+      menuItems[idx] = buildMenuObject(menuId, nameVal, priceVal, variantVal, favVal, currentTheme);
+
+      // Sinkronkan harga & nama jika menu tersebut sedang ada di keranjang
+      cart = cart.map((c) =>
+        c.id === menuId ? { ...c, name: nameVal, price: priceVal, fav: favVal } : c
+      );
+
+      renderMenu();
+      renderCart();
+      renderAdminMenuTable();
+
+      statusEl.style.color = "var(--success)";
+      statusEl.textContent = `Perubahan pada "${nameVal}" berhasil disimpan.`;
+    }
+
+    function deleteMenuRow(menuId) {
+      const statusEl = document.getElementById("admin-menu-status");
+      const target = menuItems.find((m) => m.id === menuId);
+      menuItems = menuItems.filter((m) => m.id !== menuId);
+      cart = cart.filter((c) => c.id !== menuId);
+
+      renderMenu();
+      renderCart();
+      renderAdminMenuTable();
+
+      statusEl.style.color = "var(--success)";
+      statusEl.textContent = `Menu "${target ? target.name : ""}" telah dihapus.`;
+    }
+
+    function renderAdminMenuTable() {
+      const tbody = document.getElementById("admin-menu-body");
+      if (!menuItems.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada menu tersedia</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = menuItems
+        .map(
+          (m) => `
+          <tr>
+            <td>
+              <input type="text" id="edit-name-${m.id}" value="${m.name}" style="padding:6px 8px; font-size:0.84rem;" />
+            </td>
+            <td>
+              <input type="text" id="edit-variant-${m.id}" value="${m.variant}" style="padding:6px 8px; font-size:0.84rem;" />
+            </td>
+            <td style="width:125px;">
+              <input type="number" id="edit-price-${m.id}" min="500" step="500" value="${m.price}" style="padding:6px 8px; font-size:0.84rem;" />
+            </td>
+            <td style="text-align:center;">
+              <input type="checkbox" id="edit-fav-${m.id}" ${m.fav ? "checked" : ""} style="width:auto;" />
+            </td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-save" onclick="saveMenuRow(${m.id})">Simpan</button>
+              <button type="button" class="btn btn-danger" onclick="deleteMenuRow(${m.id})">Hapus</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
 
     function switchTab(tabName, btnEl) {
       document.querySelectorAll("main > section").forEach((sec) => sec.classList.add("hidden"));
@@ -602,11 +996,14 @@
       if (tabName === "antrean" || tabName === "laporan") {
         loadOrders();
       }
+      if (tabName === "admin") {
+        syncAdminView();
+      }
     }
 
     function renderMenu() {
       const container = document.getElementById("menu-list");
-      container.innerHTML = MENU_ITEMS.map(
+      container.innerHTML = menuItems.map(
         (m) => `
         <div class="menu-item">
           <div>
@@ -627,7 +1024,7 @@
     }
 
     function addToCart(menuId) {
-      const menu = MENU_ITEMS.find((m) => m.id === menuId);
+      const menu = menuItems.find((m) => m.id === menuId);
       if (!menu) return;
       const existing = cart.find((c) => c.id === menuId);
       if (existing) {
@@ -940,6 +1337,7 @@
     renderMenu();
     renderCart();
     loadOrders();
+    updateAdminButtonState();
   </script>
 </body>
 </html>
