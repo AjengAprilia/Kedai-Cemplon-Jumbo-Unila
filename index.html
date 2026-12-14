@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Informasi Kasir & Penjualan - Kedai Cemplon Jumbo Unila</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .header-sub {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      color: var(--primary-dark);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .menu-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .menu-price {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      width: 100%;
+      padding: 11px;
+      font-size: 0.95rem;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 9px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .summary-row.total {
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--primary-dark);
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="margin: 0 auto;">
+      <h1>Kedai Cemplon Jumbo Unila</h1>
+      <div class="header-sub">
+        Sistem Pencatatan Pesanan, Transaksi Pembayaran &amp; Laporan Penjualan — Jln. Bumi Manti 1, Kampung Baru, Bandar Lampung
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('kasir', this)">1. Pemesanan &amp; Transaksi</button>
+      <button class="tab-btn" onclick="switchTab('antrean', this)">2. Antrean Pesanan</button>
+      <button class="tab-btn" onclick="switchTab('laporan', this)">3. Laporan Penjualan</button>
+    </div>
+
+    <!-- MODUL 1: PEMESANAN & TRANSAKSI -->
+    <section id="tab-kasir" class="grid-2">
+      <div>
+        <div class="card">
+          <h2>Daftar Menu Minuman (Favorit: Es Teh)</h2>
+          <div id="menu-list" class="menu-grid"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Keranjang Pesanan &amp; Pembayaran</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Menu</th>
+                  <th>Varian/Catatan</th>
+                  <th>Qty</th>
+                  <th>Subtotal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="cart-body">
+                <tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada item dipilih</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <label for="customer-name">Nama Pembeli / No. Antrean</label>
+          <input type="text" id="customer-name" placeholder="Contoh: Pembeli 01 / Mahasiswa" />
+
+          <label for="payment-method">Metode Pembayaran</label>
+          <select id="payment-method" onchange="toggleCashInput()">
+            <option value="Tunai">Tunai</option>
+            <option value="QRIS">QRIS</option>
+            <option value="Transfer">Transfer</option>
+            <option value="E-Wallet">E-Wallet</option>
+          </select>
+
+          <div id="cash-box">
+            <label for="cash-paid">Nominal Pembayaran Tunai (Rp)</label>
+            <input type="number" id="cash-paid" min="0" step="500" value="0" oninput="renderCart()" />
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>Total Item:</span>
+              <span id="total-qty">0</span>
+            </div>
+            <div class="summary-row">
+              <span>Kembalian:</span>
+              <span id="change-amount">Rp 0</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total Tagihan:</span>
+              <span id="total-bill">Rp 0</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <button class="btn btn-success" onclick="submitTransaction()">Simpan &amp; Proses Transaksi</button>
+            <div id="tx-status" class="status-msg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 2: ANTREAN PESANAN -->
+    <section id="tab-antrean" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;">Daftar Antrean Pesanan</h2>
+        <button class="btn btn-outline" onclick="loadOrders()">Refresh Data</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Pembeli</th>
+              <th>Rincian Pesanan</th>
+              <th>Metode</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Ubah Status</th>
+            </tr>
+          </thead>
+          <tbody id="queue-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MODUL 3: LAPORAN PENJUALAN -->
+    <section id="tab-laporan" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0;">Rekapitulasi &amp; Laporan Penjualan</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="report-period" onchange="renderReport()" style="width:auto;">
+            <option value="harian">Harian</option>
+            <option value="mingguan">Mingguan</option>
+            <option value="bulanan">Bulanan</option>
+          </select>
+          <button class="btn btn-outline" onclick="loadOrders()">Muat Ulang</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-title">Total Pendapatan (Periode Dipilih)</div>
+          <div class="stat-val" id="stat-revenue">Rp 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Jumlah Transaksi</div>
+          <div class="stat-val" id="stat-count">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Total Cup / Item Terjual</div>
+          <div class="stat-val" id="stat-items">0</div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal &amp; Jam</th>
+              <th>Pembeli</th>
+              <th>Item</th>
+              <th>Metode Pembayaran</th>
+              <th>Total Bayar</th>
+            </tr>
+          </thead>
+          <tbody id="report-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Ganti SUPABASE_URL dengan Project URL Supabase milikmu
+    const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_jm-QPqxt4leGKQCGerRKug_jZMwlNXH";
+
+    const sbClient =
+      SUPABASE_URL.includes("YOUR-PROJECT-REF")
+        ? null
+        : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const MENU_ITEMS = [
+      { id: 1, name: "Es Teh Jumbo", price: 5000, variant: "Original / Manis" },
+      { id: 2, name: "Es Teh Lemon", price: 7000, variant: "Segar" },
+      { id: 3, name: "Es Jeruk Jumbo", price: 6000, variant: "Dingin" },
+      { id: 4, name: "Es Cokelat", price: 8000, variant: "Cokelat Susu" },
+      { id: 5, name: "Es Kopi Susu", price: 8000, variant: "Gula Aren" },
+      { id: 6, name: "Es Matcha", price: 9000, variant: "Susu Matcha" }
+    ];
+
+    let cart = [];
+    let ordersCache = [];
+
+    const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll("main > section").forEach((sec) => sec.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      if (tabName === "antrean" || tabName === "laporan") {
+        loadOrders();
+      }
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menu-list");
+      container.innerHTML = MENU_ITEMS.map(
+        (m) => `
+        <div class="menu-item">
+          <div>
+            <div class="menu-name">${m.name}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${m.variant}</div>
+          </div>
+          <div>
+            <div class="menu-price">${formatRp(m.price)}</div>
+            <button class="btn btn-primary" style="width:100%; margin-top:6px;" onclick="addToCart(${m.id})">+ Tambah</button>
+          </div>
+        </div>
+      `
+      ).join("");
+    }
+
+    function addToCart(menuId) {
+      const menu = MENU_ITEMS.find((m) => m.id === menuId);
+      if (!menu) return;
+      const existing = cart.find((c) => c.id === menuId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...menu, qty: 1, note: menu.variant });
+      }
+      renderCart();
+    }
+
+    function updateQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      renderCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function toggleCashInput() {
+      const method = document.getElementById("payment-method").value;
+      document.getElementById("cash-box").style.display = method === "Tunai" ? "block" : "none";
+      renderCart();
+    }
+
+    function renderCart() {
+      const tbody = document.getElementById("cart-body");
+      if (cart.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada item dipilih</td></tr>`;
+      } else {
+        tbody.innerHTML = cart
+          .map(
+            (item, idx) => `
+          <tr>
+            <td><strong>${item.name}</strong></td>
+            <td>
+              <input type="text" value="${item.note}" onchange="cart[${idx}].note = this.value" style="padding:4px 6px; font-size:0.8rem;" />
+            </td>
+            <td>
+              <button class="btn btn-outline" onclick="updateQty(${idx}, -1)">-</button>
+              <span style="margin:0 6px; font-weight:700;">${item.qty}</span>
+              <button class="btn btn-outline" onclick="updateQty(${idx}, 1)">+</button>
+            </td>
+            <td>${formatRp(item.price * item.qty)}</td>
+            <td><button class="btn btn-danger" onclick="removeItem(${idx})">Hapus</button></td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalBill = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const method = document.getElementById("payment-method").value;
+      const cashPaid = Number(document.getElementById("cash-paid").value || 0);
+      const change = method === "Tunai" ? Math.max(0, cashPaid - totalBill) : 0;
+
+      document.getElementById("total-qty").textContent = totalQty;
+      document.getElementById("total-bill").textContent = formatRp(totalBill);
+      document.getElementById("change-amount").textContent = formatRp(change);
+    }
+
+    async function submitTransaction() {
+      const statusEl = document.getElementById("tx-status");
+      if (cart.length === 0) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Pilih minimal satu menu terlebih dahulu.";
+        return;
+      }
+
+      const customerName = document.getElementById("customer-name").value.trim() || "Pelanggan Umum";
+      const paymentMethod = document.getElementById("payment-method").value;
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalBill = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const cashPaid = paymentMethod === "Tunai" ? Number(document.getElementById("cash-paid").value || 0) : totalBill;
+
+      if (paymentMethod === "Tunai" && cashPaid < totalBill) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Nominal pembayaran tunai kurang dari total tagihan.";
+        return;
+      }
+
+      const payload = {
+        customer_name: customerName,
+        items_summary: cart.map((i) => `${i.name} (${i.note}) x${i.qty}`).join(", "),
+        total_qty: totalQty,
+        total_amount: totalBill,
+        payment_method: paymentMethod,
+        cash_paid: cashPaid,
+        change_amount: Math.max(0, cashPaid - totalBill),
+        order_status: "Diproses",
+        created_at: new Date().toISOString()
+      };
+
+      if (!sbClient) {
+        ordersCache.unshift({ id: Date.now(), ...payload });
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Transaksi tersimpan di mode lokal (lengkapi SUPABASE_URL untuk simpan ke cloud).";
+      } else {
+        const { data, error } = await sbClient.from("transaksi_penjualan").insert([payload]).select();
+        if (error) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "Gagal menyimpan ke Supabase: " + error.message;
+          return;
+        }
+        if (data && data[0]) {
+          ordersCache.unshift(data[0]);
+        }
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Transaksi berhasil dicatat ke database Supabase.";
+      }
+
+      cart = [];
+      document.getElementById("customer-name").value = "";
+      document.getElementById("cash-paid").value = "0";
+      renderCart();
+      renderQueue();
+      renderReport();
+    }
+
+    async function loadOrders() {
+      if (!sbClient) {
+        renderQueue();
+        renderReport();
+        return;
+      }
+      const { data, error } = await sbClient
+        .from("transaksi_penjualan")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        ordersCache = data;
+      }
+      renderQueue();
+      renderReport();
+    }
+
+    async function updateStatus(id, newStatus) {
+      const target = ordersCache.find((o) => o.id === id);
+      if (target) target.order_status = newStatus;
+
+      if (sbClient) {
+        await sbClient.from("transaksi_penjualan").update({ order_status: newStatus }).eq("id", id);
+      }
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const tbody = document.getElementById("queue-body");
+      if (!ordersCache.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada data transaksi</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = ordersCache
+        .map((o) => {
+          const waktu = new Date(o.created_at).toLocaleString("id-ID");
+          return `
+            <tr>
+              <td>${waktu}</td>
+              <td><strong>${o.customer_name}</strong></td>
+              <td>${o.items_summary}</td>
+              <td><span class="badge">${o.payment_method}</span></td>
+              <td><strong>${formatRp(o.total_amount)}</strong></td>
+              <td><strong>${o.order_status}</strong></td>
+              <td>
+                <select onchange="updateStatus(${o.id}, this.value)" style="width:auto; padding:5px;">
+                  <option value="Diproses" ${o.order_status === "Diproses" ? "selected" : ""}>Diproses</option>
+                  <option value="Selesai" ${o.order_status === "Selesai" ? "selected" : ""}>Selesai</option>
+                </select>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderReport() {
+      const period = document.getElementById("report-period").value;
+      const now = new Date();
+      const filtered = ordersCache.filter((o) => {
+        const d = new Date(o.created_at);
+        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+        if (period === "harian") {
+          return d.toDateString() === now.toDateString();
+        }
+        if (period === "mingguan") {
+          return diffDays <= 7;
+        }
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      });
+
+      const revenue = filtered.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const items = filtered.reduce((s, o) => s + Number(o.total_qty || 0), 0);
+
+      document.getElementById("stat-revenue").textContent = formatRp(revenue);
+      document.getElementById("stat-count").textContent = filtered.length;
+      document.getElementById("stat-items").textContent = items;
+
+      const tbody = document.getElementById("report-body");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada transaksi pada periode ini</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered
+        .map(
+          (o) => `
+          <tr>
+            <td>${new Date(o.created_at).toLocaleString("id-ID")}</td>
+            <td>${o.customer_name}</td>
+            <td>${o.items_summary}</td>
+            <td>${o.payment_method}</td>
+            <td><strong>${formatRp(o.total_amount)}</strong></td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    renderMenu();
+    renderCart();
+    loadOrders();
+  </script>
+</body>
+</html>
