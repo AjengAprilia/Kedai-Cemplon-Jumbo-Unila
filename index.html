@@ -4,7 +4,941 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kedai Cemplon Jumbo Unila — Sistem Kasir &amp; Penjualan</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kedai Cemplon Jumbo Unila — Sistem Kasir &amp; Penjualan</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 55%, #fce7f3 100%);
+      --card: rgba(255, 255, 255, 0.94);
+      --pink: #db2777;
+      --pink-dark: #be185d;
+      --pink-soft: #fce7f3;
+      --purple: #7c3aed;
+      --purple-dark: #5b21b6;
+      --purple-soft: #ede9fe;
+      --text: #2e1065;
+      --muted: #6b7280;
+      --border: #f3d1e6;
+      --success: #059669;
+      --danger: #e11d48;
+      --shadow: 0 10px 28px rgba(124, 58, 237, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(120deg, var(--pink) 0%, var(--purple) 100%);
+      color: #ffffff;
+      padding: 22px 24px;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.22);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .header-sub {
+      font-size: 0.9rem;
+      opacity: 0.95;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--purple-dark);
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.06);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--pink);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(120deg, var(--pink), var(--purple));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.28);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2,
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.12rem;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, var(--pink-dark), var(--purple-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .menu-item {
+      border: 1.5px solid #f5d0fe;
+      border-radius: 16px;
+      padding: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #fdf4ff 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(192, 38, 211, 0.14);
+      border-color: var(--pink);
+    }
+
+    .drink-thumb {
+      width: 100%;
+      height: 112px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fce7f3, #ede9fe);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .fav-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .menu-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .menu-price {
+      color: var(--pink-dark);
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: 0.18s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-success {
+      background: linear-gradient(90deg, #db2777, #7c3aed);
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 0.96rem;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
+    }
+
+    .btn-danger {
+      background: #ffe4e6;
+      color: var(--danger);
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid #e9d5ff;
+      color: var(--purple-dark);
+      padding: 5px 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f3e8ff;
+      text-align: left;
+    }
+
+    th {
+      background: #fdf4ff;
+      font-weight: 700;
+      color: var(--purple-dark);
+    }
+
+    .summary-box {
+      background: linear-gradient(135deg, #fdf2f8, #f5f3ff);
+      border: 1px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.94rem;
+    }
+
+    .summary-row.total {
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: var(--pink-dark);
+      border-top: 1px dashed #d8b4fe;
+      padding-top: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--purple-dark);
+      margin-bottom: 4px;
+      margin-top: 11px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #e9d5ff;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--pink);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #fdf2f8, #ede9fe);
+      border: 1px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-title {
+      font-size: 0.82rem;
+      color: var(--purple-dark);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-top: 4px;
+    }
+
+    .chart-box {
+      background: linear-gradient(180deg, #ffffff 0%, #fdf4ff 100%);
+      border: 1.5px solid #f3d1e6;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .chart-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #f3e8ff;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="margin: 0 auto;">
+      <div class="brand-badge">KELOMPOK 3 • SISTEM INFORMASI UNILA</div>
+      <h1>Kedai Cemplon Jumbo Unila</h1>
+      <div class="header-sub">
+        Pencatatan Pesanan, Transaksi (Tunai, QRIS, Transfer, E-Wallet) &amp; Laporan Penjualan — Jln. Bumi Manti 1, Kampung Baru, Bandar Lampung
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('kasir', this)">1. Pemesanan &amp; Transaksi</button>
+      <button class="tab-btn" onclick="switchTab('antrean', this)">2. Antrean Pesanan</button>
+      <button class="tab-btn" onclick="switchTab('laporan', this)">3. Laporan Penjualan</button>
+    </div>
+
+    <!-- MODUL 1: PEMESANAN & TRANSAKSI -->
+    <section id="tab-kasir" class="grid-2">
+      <div>
+        <div class="card">
+          <h2>Daftar Menu Minuman</h2>
+          <div id="menu-list" class="menu-grid"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Keranjang Pesanan &amp; Pembayaran</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Menu</th>
+                  <th>Varian/Catatan</th>
+                  <th>Qty</th>
+                  <th>Subtotal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="cart-body">
+                <tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada item dipilih</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <label for="customer-name">Nama Pembeli / No. Antrean</label>
+          <input type="text" id="customer-name" placeholder="Contoh: Antrean 01 / Mahasiswa" />
+
+          <label for="payment-method">Metode Pembayaran</label>
+          <select id="payment-method" onchange="toggleCashInput()">
+            <option value="Tunai">Tunai</option>
+            <option value="QRIS">QRIS</option>
+            <option value="Transfer">Transfer</option>
+            <option value="E-Wallet">E-Wallet</option>
+          </select>
+
+          <div id="cash-box">
+            <label for="cash-paid">Nominal Pembayaran Tunai (Rp)</label>
+            <input type="number" id="cash-paid" min="0" step="500" value="0" oninput="renderCart()" />
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>Total Item:</span>
+              <span id="total-qty">0</span>
+            </div>
+            <div class="summary-row">
+              <span>Kembalian:</span>
+              <span id="change-amount">Rp 0</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total Tagihan:</span>
+              <span id="total-bill">Rp 0</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <button class="btn btn-success" onclick="submitTransaction()">Simpan &amp; Proses Transaksi</button>
+            <div id="tx-status" class="status-msg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 2: ANTREAN PESANAN -->
+    <section id="tab-antrean" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;">Daftar Antrean Pesanan</h2>
+        <button class="btn btn-outline" onclick="loadOrders()">Refresh Data</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Pembeli</th>
+              <th>Rincian Pesanan</th>
+              <th>Metode</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Ubah Status</th>
+            </tr>
+          </thead>
+          <tbody id="queue-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MODUL 3: LAPORAN PENJUALAN -->
+    <section id="tab-laporan" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0;">Rekapitulasi &amp; Laporan Penjualan</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="report-period" onchange="renderReport()" style="width:auto;">
+            <option value="harian">Harian</option>
+            <option value="mingguan">Mingguan</option>
+            <option value="bulanan">Bulanan</option>
+          </select>
+          <button class="btn btn-outline" onclick="loadOrders()">Muat Ulang</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-title">Total Pendapatan</div>
+          <div class="stat-val" id="stat-revenue">Rp 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Jumlah Transaksi</div>
+          <div class="stat-val" id="stat-count">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Total Cup / Item Terjual</div>
+          <div class="stat-val" id="stat-items">0</div>
+        </div>
+      </div>
+
+      <!-- GRAFIK DIAGRAM LAPORAN PENJUALAN -->
+      <div class="chart-grid">
+        <div class="chart-box">
+          <div class="chart-title">Diagram Batang Pendapatan per Transaksi</div>
+          <canvas id="salesBarChart" width="560" height="230"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">Diagram Pendapatan per Metode Pembayaran</div>
+          <canvas id="paymentBarChart" width="420" height="230"></canvas>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal &amp; Jam</th>
+              <th>Pembeli</th>
+              <th>Item</th>
+              <th>Metode Pembayaran</th>
+              <th>Total Bayar</th>
+            </tr>
+          </thead>
+          <tbody id="report-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_jm-QPqxt4leGKQCGerRKug_jZMwlNXH";
+
+    const sbClient =
+      SUPABASE_URL.includes("YOUR-PROJECT-REF")
+        ? null
+        : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function drinkSvg(liquidColor, accentColor, toppingType) {
+      const topping =
+        toppingType === "lemon"
+          ? `<circle cx="58" cy="24" r="9" fill="#fde047" stroke="#facc15" stroke-width="2"/><path d="M58 15 V33 M49 24 H67" stroke="#fef08a" stroke-width="1.5"/>`
+          : toppingType === "foam"
+          ? `<ellipse cx="46" cy="24" rx="18" ry="6" fill="#fff1f2"/><circle cx="38" cy="22" r="5" fill="#fff1f2"/><circle cx="54" cy="22" r="5" fill="#fff1f2"/>`
+          : `<circle cx="54" cy="23" r="6" fill="#fbcfe8" opacity="0.85"/>`;
+
+      return `
+        <svg width="92" height="92" viewBox="0 0 92 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 26 L30 80 C30.3 82.8 32.6 85 35.5 85 H56.5 C59.4 85 61.7 82.8 62 80 L68 26 Z" fill="#ffffff" fill-opacity="0.78" stroke="#a855f7" stroke-width="2.5"/>
+          <path d="M26.5 40 L31.5 78.5 C31.7 80.5 33.4 82 35.4 82 H56.6 C58.6 82 60.3 80.5 60.5 78.5 L65.5 40 Z" fill="${liquidColor}"/>
+          <path d="M52 44 L62 12 L71 14" stroke="#ec4899" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${topping}
+          <circle cx="38" cy="54" r="3" fill="${accentColor}" opacity="0.7"/>
+          <circle cx="50" cy="64" r="3.5" fill="${accentColor}" opacity="0.6"/>
+          <circle cx="42" cy="73" r="2.5" fill="${accentColor}" opacity="0.75"/>
+        </svg>
+      `;
+    }
+
+    const MENU_ITEMS = [
+      { id: 1, name: "Es Teh Cemplon Jumbo", price: 5000, variant: "Original / Jumbo", fav: true, svg: drinkSvg("#f472b6", "#be185d", "bubble") },
+      { id: 2, name: "Es Teh Lemon Segar", price: 7000, variant: "Lemon / Dingin", fav: false, svg: drinkSvg("#e879f9", "#9333ea", "lemon") },
+      { id: 3, name: "Es Jeruk Jumbo", price: 6000, variant: "Jeruk / Segar", fav: false, svg: drinkSvg("#fb7185", "#e11d48", "lemon") },
+      { id: 4, name: "Es Berry Purple", price: 8000, variant: "Berry Susu", fav: false, svg: drinkSvg("#a855f7", "#6b21a8", "foam") },
+      { id: 5, name: "Es Kopi Susu Gula Aren", price: 8000, variant: "Kopi Susu", fav: false, svg: drinkSvg("#c084fc", "#581c87", "foam") },
+      { id: 6, name: "Es Strawberry Milk", price: 9000, variant: "Stroberi Susu", fav: false, svg: drinkSvg("#f9a8d4", "#db2777", "foam") }
+    ];
+
+    let cart = [];
+    let ordersCache = [];
+
+    const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll("main > section").forEach((sec) => sec.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      if (tabName === "antrean" || tabName === "laporan") {
+        loadOrders();
+      }
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menu-list");
+      container.innerHTML = MENU_ITEMS.map(
+        (m) => `
+        <div class="menu-item">
+          <div>
+            <div class="drink-thumb">
+              ${m.fav ? `<span class="fav-tag">Terfavorit</span>` : ""}
+              ${m.svg}
+            </div>
+            <div class="menu-name" style="margin-top:8px;">${m.name}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${m.variant}</div>
+          </div>
+          <div>
+            <div class="menu-price">${formatRp(m.price)}</div>
+            <button class="btn btn-primary" style="width:100%; margin-top:7px;" onclick="addToCart(${m.id})">+ Tambah Pesanan</button>
+          </div>
+        </div>
+      `
+      ).join("");
+    }
+
+    function addToCart(menuId) {
+      const menu = MENU_ITEMS.find((m) => m.id === menuId);
+      if (!menu) return;
+      const existing = cart.find((c) => c.id === menuId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...menu, qty: 1, note: menu.variant });
+      }
+      renderCart();
+    }
+
+    function updateQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      renderCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function toggleCashInput() {
+      const method = document.getElementById("payment-method").value;
+      document.getElementById("cash-box").style.display = method === "Tunai" ? "block" : "none";
+      renderCart();
+    }
+
+    function renderCart() {
+      const tbody = document.getElementById("cart-body");
+      if (cart.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada item dipilih</td></tr>`;
+      } else {
+        tbody.innerHTML = cart
+          .map(
+            (item, idx) => `
+          <tr>
+            <td><strong>${item.name}</strong></td>
+            <td>
+              <input type="text" value="${item.note}" onchange="cart[${idx}].note = this.value" style="padding:5px 7px; font-size:0.8rem;" />
+            </td>
+            <td>
+              <button class="btn btn-outline" onclick="updateQty(${idx}, -1)">-</button>
+              <span style="margin:0 6px; font-weight:700;">${item.qty}</span>
+              <button class="btn btn-outline" onclick="updateQty(${idx}, 1)">+</button>
+            </td>
+            <td><strong>${formatRp(item.price * item.qty)}</strong></td>
+            <td><button class="btn btn-danger" onclick="removeItem(${idx})">Hapus</button></td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalBill = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const method = document.getElementById("payment-method").value;
+      const cashPaid = Number(document.getElementById("cash-paid").value || 0);
+      const change = method === "Tunai" ? Math.max(0, cashPaid - totalBill) : 0;
+
+      document.getElementById("total-qty").textContent = totalQty;
+      document.getElementById("total-bill").textContent = formatRp(totalBill);
+      document.getElementById("change-amount").textContent = formatRp(change);
+    }
+
+    async function submitTransaction() {
+      const statusEl = document.getElementById("tx-status");
+      if (cart.length === 0) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Pilih minimal satu menu terlebih dahulu.";
+        return;
+      }
+
+      const customerName = document.getElementById("customer-name").value.trim() || "Pelanggan Umum";
+      const paymentMethod = document.getElementById("payment-method").value;
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalBill = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const cashPaid = paymentMethod === "Tunai" ? Number(document.getElementById("cash-paid").value || 0) : totalBill;
+
+      if (paymentMethod === "Tunai" && cashPaid < totalBill) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Nominal pembayaran tunai kurang dari total tagihan.";
+        return;
+      }
+
+      const payload = {
+        customer_name: customerName,
+        items_summary: cart.map((i) => `${i.name} (${i.note}) x${i.qty}`).join(", "),
+        total_qty: totalQty,
+        total_amount: totalBill,
+        payment_method: paymentMethod,
+        cash_paid: cashPaid,
+        change_amount: Math.max(0, cashPaid - totalBill),
+        order_status: "Diproses",
+        created_at: new Date().toISOString()
+      };
+
+      if (!sbClient) {
+        ordersCache.unshift({ id: Date.now(), ...payload });
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Transaksi tersimpan di tampilan lokal (lengkapi SUPABASE_URL untuk simpan ke Supabase).";
+      } else {
+        const { data, error } = await sbClient.from("transaksi_penjualan").insert([payload]).select();
+        if (error) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "Gagal menyimpan ke Supabase: " + error.message;
+          return;
+        }
+        if (data && data[0]) {
+          ordersCache.unshift(data[0]);
+        }
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Transaksi berhasil disimpan ke database Supabase!";
+      }
+
+      cart = [];
+      document.getElementById("customer-name").value = "";
+      document.getElementById("cash-paid").value = "0";
+      renderCart();
+      renderQueue();
+      renderReport();
+    }
+
+    async function loadOrders() {
+      if (!sbClient) {
+        renderQueue();
+        renderReport();
+        return;
+      }
+      const { data, error } = await sbClient
+        .from("transaksi_penjualan")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        ordersCache = data;
+      }
+      renderQueue();
+      renderReport();
+    }
+
+    async function updateStatus(id, newStatus) {
+      const target = ordersCache.find((o) => o.id === id);
+      if (target) target.order_status = newStatus;
+
+      if (sbClient) {
+        await sbClient.from("transaksi_penjualan").update({ order_status: newStatus }).eq("id", id);
+      }
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const tbody = document.getElementById("queue-body");
+      if (!ordersCache.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada data transaksi</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = ordersCache
+        .map((o) => {
+          const waktu = new Date(o.created_at).toLocaleString("id-ID");
+          return `
+            <tr>
+              <td>${waktu}</td>
+              <td><strong>${o.customer_name}</strong></td>
+              <td>${o.items_summary}</td>
+              <td><span class="badge">${o.payment_method}</span></td>
+              <td><strong>${formatRp(o.total_amount)}</strong></td>
+              <td><strong>${o.order_status}</strong></td>
+              <td>
+                <select onchange="updateStatus(${o.id}, this.value)" style="width:auto; padding:5px;">
+                  <option value="Diproses" ${o.order_status === "Diproses" ? "selected" : ""}>Diproses</option>
+                  <option value="Selesai" ${o.order_status === "Selesai" ? "selected" : ""}>Selesai</option>
+                </select>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function drawBarChart(canvasId, labels, values, colors) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!values.length || Math.max(...values, 0) === 0) {
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "13px Poppins, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Buat transaksi dulu untuk melihat grafik", w / 2, h / 2);
+        return;
+      }
+
+      const padLeft = 18;
+      const padRight = 18;
+      const padTop = 30;
+      const padBottom = 42;
+      const chartW = w - padLeft - padRight;
+      const chartH = h - padTop - padBottom;
+      const maxVal = Math.max(...values, 1);
+
+      ctx.strokeStyle = "#e9d5ff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, padTop + chartH);
+      ctx.lineTo(padLeft + chartW, padTop + chartH);
+      ctx.stroke();
+
+      const slotW = chartW / values.length;
+      const barW = Math.min(46, Math.max(16, slotW * 0.52));
+
+      values.forEach((val, idx) => {
+        const barH = Math.max(6, (val / maxVal) * (chartH - 14));
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const y = padTop + chartH - barH;
+
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = "#2e1065";
+        ctx.font = "bold 11px Poppins, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(Number(val).toLocaleString("id-ID"), x + barW / 2, y - 6);
+
+        ctx.fillStyle = "#5b21b6";
+        ctx.font = "11px Poppins, sans-serif";
+        const shortLabel = String(labels[idx]).slice(0, 10);
+        ctx.fillText(shortLabel, x + barW / 2, padTop + chartH + 18);
+      });
+    }
+
+    function renderCharts(filtered) {
+      const recent = filtered.slice(0, 6).reverse();
+      const txLabels = recent.map((o, i) => o.customer_name || `Tx ${i + 1}`);
+      const txValues = recent.map((o) => Number(o.total_amount || 0));
+
+      const methods = ["Tunai", "QRIS", "Transfer", "E-Wallet"];
+      const methodValues = methods.map((m) =>
+        filtered
+          .filter((o) => o.payment_method === m)
+          .reduce((sum, o) => sum + Number(o.total_amount || 0), 0)
+      );
+
+      drawBarChart(
+        "salesBarChart",
+        txLabels,
+        txValues,
+        ["#db2777", "#9333ea", "#ec4899", "#7c3aed", "#f472b6", "#6d28d9"]
+      );
+
+      drawBarChart(
+        "paymentBarChart",
+        methods,
+        methodValues,
+        ["#db2777", "#7c3aed", "#e879f9", "#5b21b6"]
+      );
+    }
+
+    function renderReport() {
+      const period = document.getElementById("report-period").value;
+      const now = new Date();
+      const filtered = ordersCache.filter((o) => {
+        const d = new Date(o.created_at);
+        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+        if (period === "harian") {
+          return d.toDateString() === now.toDateString();
+        }
+        if (period === "mingguan") {
+          return diffDays <= 7;
+        }
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      });
+
+      const revenue = filtered.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const items = filtered.reduce((s, o) => s + Number(o.total_qty || 0), 0);
+
+      document.getElementById("stat-revenue").textContent = formatRp(revenue);
+      document.getElementById("stat-count").textContent = filtered.length;
+      document.getElementById("stat-items").textContent = items;
+
+      requestAnimationFrame(() => renderCharts(filtered));
+
+      const tbody = document.getElementById("report-body");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada transaksi pada periode ini</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered
+        .map(
+          (o) => `
+          <tr>
+            <td>${new Date(o.created_at).toLocaleString("id-ID")}</td>
+            <td>${o.customer_name}</td>
+            <td>${o.items_summary}</td>
+            <td>${o.payment_method}</td>
+            <td><strong>${formatRp(o.total_amount)}</strong></td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    renderMenu();
+    renderCart();
+    loadOrders();
+  </script>
+</body>
+</html>/supabase-js@2"></script>
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 55%, #fce7f3 100%);
