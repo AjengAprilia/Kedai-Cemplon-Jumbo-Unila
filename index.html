@@ -105,8 +105,16 @@
       gap: 20px;
     }
 
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
     @media (max-width: 900px) {
-      .grid-2 {
+      .grid-2,
+      .chart-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -323,6 +331,26 @@
       margin-top: 4px;
     }
 
+    .chart-box {
+      background: linear-gradient(180deg, #ffffff 0%, #fdf4ff 100%);
+      border: 1.5px solid #f3d1e6;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .chart-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+    }
+
     .badge {
       display: inline-block;
       padding: 3px 9px;
@@ -480,6 +508,18 @@
         <div class="stat-card">
           <div class="stat-title">Total Cup / Item Terjual</div>
           <div class="stat-val" id="stat-items">0</div>
+        </div>
+      </div>
+
+      <!-- GRAFIK DIAGRAM LAPORAN PENJUALAN -->
+      <div class="chart-grid">
+        <div class="chart-box">
+          <div class="chart-title">Diagram Batang Pendapatan per Transaksi / Hari</div>
+          <canvas id="salesBarChart" width="600" height="230"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">Diagram Pendapatan per Metode Pembayaran</div>
+          <canvas id="paymentBarChart" width="420" height="230"></canvas>
         </div>
       </div>
 
@@ -760,93 +800,4 @@
         ordersCache = data;
       }
       renderQueue();
-      renderReport();
-    }
-
-    async function updateStatus(id, newStatus) {
-      const target = ordersCache.find((o) => o.id === id);
-      if (target) target.order_status = newStatus;
-
-      if (sbClient) {
-        await sbClient.from("transaksi_penjualan").update({ order_status: newStatus }).eq("id", id);
-      }
-      renderQueue();
-    }
-
-    function renderQueue() {
-      const tbody = document.getElementById("queue-body");
-      if (!ordersCache.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada data transaksi</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = ordersCache
-        .map((o) => {
-          const waktu = new Date(o.created_at).toLocaleString("id-ID");
-          return `
-            <tr>
-              <td>${waktu}</td>
-              <td><strong>${o.customer_name}</strong></td>
-              <td>${o.items_summary}</td>
-              <td><span class="badge">${o.payment_method}</span></td>
-              <td><strong>${formatRp(o.total_amount)}</strong></td>
-              <td><strong>${o.order_status}</strong></td>
-              <td>
-                <select onchange="updateStatus(${o.id}, this.value)" style="width:auto; padding:5px;">
-                  <option value="Diproses" ${o.order_status === "Diproses" ? "selected" : ""}>Diproses</option>
-                  <option value="Selesai" ${o.order_status === "Selesai" ? "selected" : ""}>Selesai</option>
-                </select>
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
-    }
-
-    function renderReport() {
-      const period = document.getElementById("report-period").value;
-      const now = new Date();
-      const filtered = ordersCache.filter((o) => {
-        const d = new Date(o.created_at);
-        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
-        if (period === "harian") {
-          return d.toDateString() === now.toDateString();
-        }
-        if (period === "mingguan") {
-          return diffDays <= 7;
-        }
-        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-      });
-
-      const revenue = filtered.reduce((s, o) => s + Number(o.total_amount || 0), 0);
-      const items = filtered.reduce((s, o) => s + Number(o.total_qty || 0), 0);
-
-      document.getElementById("stat-revenue").textContent = formatRp(revenue);
-      document.getElementById("stat-count").textContent = filtered.length;
-      document.getElementById("stat-items").textContent = items;
-
-      const tbody = document.getElementById("report-body");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada transaksi pada periode ini</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = filtered
-        .map(
-          (o) => `
-          <tr>
-            <td>${new Date(o.created_at).toLocaleString("id-ID")}</td>
-            <td>${o.customer_name}</td>
-            <td>${o.items_summary}</td>
-            <td>${o.payment_method}</td>
-            <td><strong>${formatRp(o.total_amount)}</strong></td>
-          </tr>
-        `
-        )
-        .join("");
-    }
-
-    renderMenu();
-    renderCart();
-    loadOrders();
-  </script>
-</body>
-</html>
+      renderReport
