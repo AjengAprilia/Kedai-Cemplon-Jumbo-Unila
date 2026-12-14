@@ -44,4 +44,107 @@
       background: linear-gradient(120deg, var(--pink) 0%, var(--purple) 100%);
       color: #ffffff;
       padding: 24px 24px 28px;
-      box-shadow: 0 6px 20px rgba(124, 58, 23
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.22);
+    }
+
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--purple-dark);
+      background: #fdf4ff;
+      border: 1px solid #e9d5ff;
+      transition: 0.2s;
+    }
+
+    .nav-pill:hover {
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .page-section {
+      scroll-margin-top: 72px;
+      margin-bottom: 34px;
+    }
+
+    .section-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .header-sub {
+      font-size: 0.92rem;
+      opacity: 0.96;
+      margin-top: 6px;
+    }
+
+    .info-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .info-chip {
+      background: rgba(255, 255, 255, 0.16);
