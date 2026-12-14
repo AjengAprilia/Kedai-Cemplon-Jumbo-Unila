@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kedai Cemplon Jumbo Unila — Sistem Kasir &amp; Penjualan</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 55%, #fce7f3 100%);
@@ -102,10 +103,6 @@
       display: grid;
       grid-template-columns: 1.4fr 1fr;
       gap: 20px;
-    }
-
-    .grid-2 > div {
-      min-width: 0;
     }
 
     .chart-grid {
@@ -375,7 +372,6 @@
       margin-top: 10px;
       font-size: 0.88rem;
       font-weight: 700;
-      overflow-wrap: anywhere;
     }
 
     .hidden {
@@ -551,6 +547,18 @@
   </main>
 
   <script>
+    const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_jm-QPqxt4leGKQCGerRKug_jZMwlNXH";
+
+    let sbClient = null;
+    try {
+      if (window.supabase && !SUPABASE_URL.includes("YOUR-PROJECT-REF")) {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (err) {
+      sbClient = null;
+    }
+
     function drinkSvg(liquidColor, accentColor, toppingType) {
       const topping =
         toppingType === "lemon"
@@ -619,4 +627,319 @@
     }
 
     function addToCart(menuId) {
-      const menu = MENU_ITEMS.find
+      const menu = MENU_ITEMS.find((m) => m.id === menuId);
+      if (!menu) return;
+      const existing = cart.find((c) => c.id === menuId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...menu, qty: 1, note: menu.variant });
+      }
+      document.getElementById("tx-status").textContent = "";
+      renderCart();
+    }
+
+    function updateQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      renderCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function toggleCashInput() {
+      const method = document.getElementById("payment-method").value;
+      document.getElementById("cash-box").style.display = method === "Tunai" ? "block" : "none";
+      renderCart();
+    }
+
+    function renderCart() {
+      const tbody = document.getElementById("cart-body");
+      if (cart.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada item dipilih</td></tr>`;
+      } else {
+        tbody.innerHTML = cart
+          .map(
+            (item, idx) => `
+          <tr>
+            <td><strong>${item.name}</strong></td>
+            <td>
+              <input type="text" value="${item.note}" onchange="cart[${idx}].note = this.value" style="padding:5px 7px; font-size:0.8rem;" />
+            </td>
+            <td>
+              <button type="button" class="btn btn-outline" onclick="updateQty(${idx}, -1)">-</button>
+              <span style="margin:0 6px; font-weight:700;">${item.qty}</span>
+              <button type="button" class="btn btn-outline" onclick="updateQty(${idx}, 1)">+</button>
+            </td>
+            <td><strong>${formatRp(item.price * item.qty)}</strong></td>
+            <td><button type="button" class="btn btn-danger" onclick="removeItem(${idx})">Hapus</button></td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalBill = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const method = document.getElementById("payment-method").value;
+      const cashPaid = Number(document.getElementById("cash-paid").value || 0);
+      const change = method === "Tunai" ? Math.max(0, cashPaid - totalBill) : 0;
+
+      document.getElementById("total-qty").textContent = totalQty;
+      document.getElementById("total-bill").textContent = formatRp(totalBill);
+      document.getElementById("change-amount").textContent = formatRp(change);
+    }
+
+    async function submitTransaction() {
+      const statusEl = document.getElementById("tx-status");
+      if (cart.length === 0) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Pilih minimal satu menu terlebih dahulu.";
+        return;
+      }
+
+      const customerName = document.getElementById("customer-name").value.trim() || "Pelanggan Umum";
+      const paymentMethod = document.getElementById("payment-method").value;
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalBill = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const cashPaid = paymentMethod === "Tunai" ? Number(document.getElementById("cash-paid").value || 0) : totalBill;
+
+      if (paymentMethod === "Tunai" && cashPaid < totalBill) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Nominal pembayaran tunai kurang dari total tagihan.";
+        return;
+      }
+
+      const payload = {
+        customer_name: customerName,
+        items_summary: cart.map((i) => `${i.name} (${i.note}) x${i.qty}`).join(", "),
+        total_qty: totalQty,
+        total_amount: totalBill,
+        payment_method: paymentMethod,
+        cash_paid: cashPaid,
+        change_amount: Math.max(0, cashPaid - totalBill),
+        order_status: "Diproses",
+        created_at: new Date().toISOString()
+      };
+
+      if (!sbClient) {
+        ordersCache.unshift({ id: Date.now(), ...payload });
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Transaksi berhasil diproses di tampilan lokal! (Isi SUPABASE_URL untuk simpan ke database cloud)";
+      } else {
+        const { data, error } = await sbClient.from("transaksi_penjualan").insert([payload]).select();
+        if (error) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "Gagal menyimpan ke Supabase: " + error.message;
+          return;
+        }
+        if (data && data[0]) {
+          ordersCache.unshift(data[0]);
+        }
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "Transaksi berhasil disimpan ke database Supabase!";
+      }
+
+      cart = [];
+      document.getElementById("customer-name").value = "";
+      document.getElementById("cash-paid").value = "0";
+      renderCart();
+      renderQueue();
+      renderReport();
+    }
+
+    async function loadOrders() {
+      if (!sbClient) {
+        renderQueue();
+        renderReport();
+        return;
+      }
+      const { data, error } = await sbClient
+        .from("transaksi_penjualan")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        ordersCache = data;
+      }
+      renderQueue();
+      renderReport();
+    }
+
+    async function updateStatus(id, newStatus) {
+      const target = ordersCache.find((o) => o.id === id);
+      if (target) target.order_status = newStatus;
+
+      if (sbClient) {
+        await sbClient.from("transaksi_penjualan").update({ order_status: newStatus }).eq("id", id);
+      }
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const tbody = document.getElementById("queue-body");
+      if (!ordersCache.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada data transaksi</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = ordersCache
+        .map((o) => {
+          const waktu = new Date(o.created_at).toLocaleString("id-ID");
+          return `
+            <tr>
+              <td>${waktu}</td>
+              <td><strong>${o.customer_name}</strong></td>
+              <td>${o.items_summary}</td>
+              <td><span class="badge">${o.payment_method}</span></td>
+              <td><strong>${formatRp(o.total_amount)}</strong></td>
+              <td><strong>${o.order_status}</strong></td>
+              <td>
+                <select onchange="updateStatus(${o.id}, this.value)" style="width:auto; padding:5px;">
+                  <option value="Diproses" ${o.order_status === "Diproses" ? "selected" : ""}>Diproses</option>
+                  <option value="Selesai" ${o.order_status === "Selesai" ? "selected" : ""}>Selesai</option>
+                </select>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function drawBarChart(canvasId, labels, values, colors) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!values.length || Math.max(...values, 0) === 0) {
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "13px Poppins, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Buat transaksi dulu untuk melihat grafik", w / 2, h / 2);
+        return;
+      }
+
+      const padLeft = 18;
+      const padRight = 18;
+      const padTop = 30;
+      const padBottom = 42;
+      const chartW = w - padLeft - padRight;
+      const chartH = h - padTop - padBottom;
+      const maxVal = Math.max(...values, 1);
+
+      ctx.strokeStyle = "#e9d5ff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, padTop + chartH);
+      ctx.lineTo(padLeft + chartW, padTop + chartH);
+      ctx.stroke();
+
+      const slotW = chartW / values.length;
+      const barW = Math.min(46, Math.max(16, slotW * 0.52));
+
+      values.forEach((val, idx) => {
+        const barH = Math.max(6, (val / maxVal) * (chartH - 14));
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const y = padTop + chartH - barH;
+
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = "#2e1065";
+        ctx.font = "bold 11px Poppins, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(Number(val).toLocaleString("id-ID"), x + barW / 2, y - 6);
+
+        ctx.fillStyle = "#5b21b6";
+        ctx.font = "11px Poppins, sans-serif";
+        const shortLabel = String(labels[idx]).slice(0, 10);
+        ctx.fillText(shortLabel, x + barW / 2, padTop + chartH + 18);
+      });
+    }
+
+    function renderCharts(filtered) {
+      const recent = filtered.slice(0, 6).reverse();
+      const txLabels = recent.map((o, i) => o.customer_name || `Tx ${i + 1}`);
+      const txValues = recent.map((o) => Number(o.total_amount || 0));
+
+      const methods = ["Tunai", "QRIS", "Transfer", "E-Wallet"];
+      const methodValues = methods.map((m) =>
+        filtered
+          .filter((o) => o.payment_method === m)
+          .reduce((sum, o) => sum + Number(o.total_amount || 0), 0)
+      );
+
+      drawBarChart(
+        "salesBarChart",
+        txLabels,
+        txValues,
+        ["#db2777", "#9333ea", "#ec4899", "#7c3aed", "#f472b6", "#6d28d9"]
+      );
+
+      drawBarChart(
+        "paymentBarChart",
+        methods,
+        methodValues,
+        ["#db2777", "#7c3aed", "#e879f9", "#5b21b6"]
+      );
+    }
+
+    function renderReport() {
+      const period = document.getElementById("report-period").value;
+      const now = new Date();
+      const filtered = ordersCache.filter((o) => {
+        const d = new Date(o.created_at);
+        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+        if (period === "harian") {
+          return d.toDateString() === now.toDateString();
+        }
+        if (period === "mingguan") {
+          return diffDays <= 7;
+        }
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      });
+
+      const revenue = filtered.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const items = filtered.reduce((s, o) => s + Number(o.total_qty || 0), 0);
+
+      document.getElementById("stat-revenue").textContent = formatRp(revenue);
+      document.getElementById("stat-count").textContent = filtered.length;
+      document.getElementById("stat-items").textContent = items;
+
+      requestAnimationFrame(() => renderCharts(filtered));
+
+      const tbody = document.getElementById("report-body");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada transaksi pada periode ini</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered
+        .map(
+          (o) => `
+          <tr>
+            <td>${new Date(o.created_at).toLocaleString("id-ID")}</td>
+            <td>${o.customer_name}</td>
+            <td>${o.items_summary}</td>
+            <td>${o.payment_method}</td>
+            <td><strong>${formatRp(o.total_amount)}</strong></td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("btn-submit-tx").addEventListener("click", submitTransaction);
+
+    renderMenu();
+    renderCart();
+    loadOrders();
+  </script>
+</body>
+</html>
